@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a1226">
+<title>Alcance Global AiG 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/globe.gl@2.34.4/dist/globe.gl.min.js" onerror="document.getElementById('globe-loading').textContent='Error de red: no cargó globe.gl desde CDN. Verifica tu conexión.';"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    height: 100%;
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: radial-gradient(ellipse at top, #0b1226 0%, #050811 50%, #000 100%);
+    color: #e8ecf4;
+    overflow: hidden;
+  }
+  #app {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    height: 100vh;
+  }
+  header {
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    background: linear-gradient(180deg, rgba(10,18,38,0.85), rgba(10,18,38,0.4));
+    backdrop-filter: blur(20px);
+    z-index: 10;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .brand-mark {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #d4af37 0%, #f5d76e 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 18px;
+    color: #0a1428;
+    letter-spacing: -0.5px;
+    box-shadow: 0 4px 20px rgba(212, 175, 55, 0.3);
+  }
+  .brand h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  .brand .subtitle {
+    font-size: 12px;
+    color: #94a3b8;
+    font-weight: 400;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .header-stats {
+    display: flex;
+    gap: 32px;
+  }
+  .stat {
+    text-align: right;
+  }
+  .stat-value {
+    font-size: 32px;
+    font-weight: 800;
+    background: linear-gradient(180deg, #fff 0%, #d4af37 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+  .stat-label {
+    font-size: 10px;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-top: 4px;
+    font-weight: 500;
+  }
+  main {
+    display: grid;
+    grid-template-columns: 280px 1fr 340px;
+    overflow: hidden;
+  }
+  .panel {
+    background: rgba(10, 18, 38, 0.5);
+    backdrop-filter: blur(20px);
+    border-right: 1px solid rgba(255,255,255,0.05);
+    overflow-y: auto;
+    padding: 24px;
+  }
+  .panel-right {
+    border-right: none;
+    border-left: 1px solid rgba(255,255,255,0.05);
+  }
+  .panel h2 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #94a3b8;
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+  .filter-group { margin-bottom: 24px; }
+  .filter-options { display: flex; flex-direction: column; gap: 8px; }
+  .filter-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s ease;
+    user-select: none;
+  }
+  .filter-chip:hover {
+    background: rgba(255,255,255,0.06);
+    border-color: rgba(212, 175, 55, 0.3);
+  }
+  .filter-chip.active {
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.15), rgba(212, 175, 55, 0.05));
+    border-color: rgba(212, 175, 55, 0.5);
+    color: #fff;
+  }
+  .filter-chip .count {
+    font-size: 11px;
+    color: #94a3b8;
+    background: rgba(255,255,255,0.05);
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+  .filter-chip.active .count {
+    color: #d4af37;
+    background: rgba(212, 175, 55, 0.15);
+  }
+  .modality-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 8px;
+  }
+  .reset-btn {
+    width: 100%;
+    padding: 10px;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #94a3b8;
+    border-radius: 10px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-top: 8px;
+    font-family: inherit;
+  }
+  .reset-btn:hover {
+    background: rgba(255,255,255,0.05);
+    color: #fff;
+  }
+  #globe-container {
+    position: relative;
+    background: transparent;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  #globe-container canvas {
+    display: block;
+  }
+  .globe-loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #94a3b8;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    z-index: 5;
+  }
+  .center-overlay {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    text-align: center;
+    pointer-events: none;
+  }
+  .center-overlay .hint {
+    font-size: 11px;
+    color: #64748b;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .events-list { display: flex; flex-direction: column; gap: 10px; }
+  .event-card {
+    padding: 14px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .event-card:hover {
+    background: rgba(212, 175, 55, 0.06);
+    border-color: rgba(212, 175, 55, 0.3);
+    transform: translateY(-1px);
+  }
+  .event-card .event-month {
+    font-size: 10px;
+    color: #d4af37;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .event-card .event-venue {
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+  .event-card .event-location {
+    font-size: 12px;
+    color: #94a3b8;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .event-card .event-speakers {
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 6px;
+    font-style: italic;
+  }
+  .event-meta {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .event-meta span {
+    font-size: 9px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.05);
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+  }
+  .badge-IN { background: rgba(52, 211, 153, 0.12); color: #34d399; }
+  .badge-ONLINE { background: rgba(96, 165, 250, 0.12); color: #60a5fa; }
+  .badge-REP { background: rgba(251, 146, 60, 0.12); color: #fb923c; }
+  .badge-PERS { background: rgba(167, 139, 250, 0.12); color: #a78bfa; }
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: #64748b;
+    font-size: 13px;
+  }
+  /* Scrollbar */
+  .panel::-webkit-scrollbar { width: 6px; }
+  .panel::-webkit-scrollbar-track { background: transparent; }
+  .panel::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+  }
+  .panel::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+  .footer {
+    position: absolute;
+    bottom: 12px;
+    right: 16px;
+    font-size: 10px;
+    color: #475569;
+    letter-spacing: 0.5px;
+    z-index: 5;
+  }
+
+  /* ============= MOBILE ============= */
+  @media (max-width: 820px) {
+    html, body { overflow: auto; }
+    body { -webkit-text-size-adjust: 100%; }
+    #app {
+      height: auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+    header {
+      padding: 14px 16px;
+      flex-direction: column;
+      gap: 14px;
+      align-items: stretch;
+    }
+    .brand { gap: 12px; }
+    .brand-mark { width: 38px; height: 38px; font-size: 15px; border-radius: 10px; }
+    .brand h1 { font-size: 17px; }
+    .brand .subtitle { font-size: 10px; }
+    .header-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .stat { text-align: center; padding: 8px 4px; background: rgba(255,255,255,0.03); border-radius: 8px; }
+    .stat-value { font-size: 22px; letter-spacing: -0.5px; }
+    .stat-label { font-size: 8px; letter-spacing: 0.8px; margin-top: 2px; }
+    main {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto auto;
+      overflow: visible;
+    }
+    #globe-container {
+      height: 60vh;
+      height: 60dvh;
+      min-height: 380px;
+    }
+    .center-overlay .hint { font-size: 9px; }
+    .panel {
+      border-right: none;
+      border-left: none;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      max-height: none;
+      overflow-y: visible;
+      padding: 18px 16px;
+    }
+    .panel-right { border-left: none; }
+    .filter-group { margin-bottom: 18px; }
+    /* Filtros en grid horizontal en mobile */
+    .filter-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 6px;
+    }
+    .filter-chip { padding: 8px 10px; font-size: 12px; }
+    .filter-chip .count { font-size: 10px; }
+    .panel h2 { font-size: 10px; margin-bottom: 10px; }
+    .event-card { padding: 12px; }
+    .event-card .event-venue { font-size: 13px; }
+    .footer { display: none; }
+  }
+
+  @media (max-width: 480px) {
+    .brand h1 { font-size: 15px; }
+    .header-stats { gap: 6px; }
+    .stat-value { font-size: 18px; }
+    .stat-label { font-size: 7px; }
+    .filter-options { grid-template-columns: 1fr 1fr; }
+    #globe-container { height: 55vh; height: 55dvh; min-height: 320px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <div class="brand-mark">AiG</div>
+      <div>
+        <h1>Alcance Global 2026</h1>
+        <div class="subtitle">Apologetics in Genesis · Conferencias Internacionales</div>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="stat">
+        <div class="stat-value" id="stat-countries">0</div>
+        <div class="stat-label">Países</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="stat-cities">0</div>
+        <div class="stat-label">Ciudades</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="stat-events">0</div>
+        <div class="stat-label">Eventos</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="stat-speakers">0</div>
+        <div class="stat-label">Conferencistas</div>
+      </div>
+    </div>
+  </header>
+  <main>
+    <aside class="panel">
+      <div class="filter-group">
+        <h2>Modalidad</h2>
+        <div class="filter-options" id="filter-modality"></div>
+      </div>
+      <div class="filter-group">
+        <h2>Mes</h2>
+        <div class="filter-options" id="filter-month"></div>
+      </div>
+      <div class="filter-group">
+        <h2>Conferencista</h2>
+        <div class="filter-options" id="filter-speaker"></div>
+      </div>
+      <button class="reset-btn" id="reset-filters">Limpiar filtros</button>
+    </aside>
+    <div id="globe-container">
+      <div class="globe-loading" id="globe-loading">Cargando globo…</div>
+      <div class="center-overlay">
+        <div class="hint">Da clic en un punto para ver detalles · Arrastra para girar</div>
+      </div>
+      <div class="footer">AiG · Generado para presentación a dirección</div>
+    </div>
+    <aside class="panel panel-right">
+      <h2 id="events-header">Eventos (<span id="event-count">0</span>)</h2>
+      <div class="events-list" id="events-list"></div>
+    </aside>
+  </main>
+</div>
+
+<script>
+// ============= DATA =============
+const EVENTS = [{"city":"Houston","country":"United States","lat":29.7604,"lng":-95.3698,"venue":"Temas Vitales, interview","modality":"ONLINE","month":"January","date_from":"2026-01-07","date_to":"2026-01-07","speakers":["Alejandro Vargas"],"event_code":"Without EVT"},{"city":"Lima","country":"Peru","lat":-12.0464,"lng":-77.0428,"venue":"SEBAP - AFP","modality":"ONLINE","month":"Jan-Feb","date_from":"2026-01-26","date_to":"2026-02-07","speakers":["Cesar Reyes","Esteban Romero","Jorge Ostos","Alejandro Vargas","Renzo Bocanegra"],"event_code":"EVT1346-PRG100710"},{"city":"Lima","country":"Peru","lat":-12.0464,"lng":-77.0428,"venue":"SEBAP Clausura","modality":"IN PERSON","month":"February","date_from":"2026-02-07","date_to":"2026-02-07","speakers":["Jorge Ostos"],"event_code":"EVT1346-PRG100710"},{"city":"Lima","country":"Peru","lat":-12.0464,"lng":-77.0428,"venue":"RIMAC o San Miguel por definir","modality":"IN PERSON","month":"February","date_from":"2026-02-08","date_to":"2026-02-08","speakers":["Jorge Ostos","Alejandro Vargas"],"event_code":"EVT1346-PRG100710"},{"city":"Lima","country":"Peru","lat":-12.0464,"lng":-77.0428,"venue":"IACYM Los Olivos Congreso Apologética","modality":"IN PERSON","month":"February","date_from":"2026-02-09","date_to":"2026-02-15","speakers":["Jorge Ostos","Alejandro Vargas"],"event_code":"EVT1345-PRG100710"},{"city":"Houston","country":"United States","lat":29.7604,"lng":-95.3698,"venue":"Radio Amistad","modality":"REPRESENTATION","month":"Febrery - March","date_from":"2026-02-27","date_to":"2026-03-01","speakers":["Alejandro Vargas"],"event_code":"EVT1367-PRG100710"},{"city":"Tegucigalpa","country":"Honduras","lat":14.0723,"lng":-87.1921,"venue":"Iglesia Impacto Sur","modality":"IN PERSON","month":"March","date_from":"2026-03-05","date_to":"2026-03-08","speakers":["Jorge Ostos","Alejandro Vargas"],"event_code":"EVT1347-PRG100710"},{"city":"New York","country":"United States","lat":40.7128,"lng":-74.006,"venue":"ESSER Apologética","modality":"ONLINE","month":"March","date_from":"2026-03-17","date_to":"2026-03-17","speakers":["Alejandro Vargas"],"event_code":"EVT1299-PRG100710"},{"city":"New York","country":"United States","lat":40.7128,"lng":-74.006,"venue":"ESSER Apologética","modality":"ONLINE","month":"March","date_from":"2026-03-24","date_to":"2026-03-24","speakers":["Alejandro Vargas"],"event_code":"EVT1299-PRG100710"},{"city":"Mexico City","country":"Mexico","lat":19.4326,"lng":-99.1332,"venue":"Iglesia Bautista Gracia Abundante e Iglesia Evangélica de Cuajimalpa","modality":"IN PERSON","month":"April ","date_from":"2026-04-03","date_to":"2026-04-05","speakers":["Jorge Ostos","Alejandro Vargas"],"event_code":"EVT1387-PRG100710"},{"city":"New York","country":"United States","lat":40.7128,"lng":-74.006,"venue":"ESSER Apologética","modality":"ONLINE","month":"April ","date_from":"2026-04-07","date_to":"2026-04-07","speakers":["Alejandro Vargas"],"event_code":"EVT1299-PRG100710"},{"city":"New York","country":"United States","lat":40.7128,"lng":-74.006,"venue":"ESSER Apologética","modality":"ONLINE","month":"April ","date_from":"2026-04-14","date_to":"2026-04-14","speakers":["Alejandro Vargas"],"event_code":"EVT1299-PRG100710"},{"city":"New York","country":"United States","lat":40.7128,"lng":-74.006,"venue":"ESSER Apologética","modality":"ONLINE","month":"April ","date_from":"2026-04-21","date_to":"2026-04-21","speakers":["Alejandro Vargas"],"event_code":"EVT1299-PRG100710"},{"city":"Miami","country":"United States","lat":25.7617,"lng":-80.1918,"venue":"SEPA","modality":"REPRESENTATION","month":"April ","date_from":"2026-04-22","date_to":"2026-04-24","speakers":["Jorge Ostos","Alejandro Vargas"],"event_code":"Without EVT"},{"city":"Chihuahua","country":"Mexico","lat":28.6353,"lng":-106.0889,"venue":"Steinreich Bibelschule Menonita","modality":"IN PERSON","month":"May","date_from":"2026-05-07","date_to":"2026-05-10","speakers":["Jorge Ostos","Alejandro Vargas"],"event_code":"EVT1377-PRG100710"},{"city":"Santiago","country":"Chile","lat":-33.4489,"lng":-70.6693,"venue":"Iglesia Even","modality":"IN PERSON","month":"May","date_from":"2026-05-16","date_to":"2026-05-16","speakers":["Alejandro Vargas"],"event_code":"EVT1378-PRG100710"},{"city":"Concepcion","country":"Chile","lat":-36.8201,"lng":-73.0444,"venue":"Iglesia Angular Hualpén","modality":"IN PERSON","month":"May","date_from":"2026-05-17","date_to":"2026-05-19","speakers":["Alejandro Vargas"],"event_code":"EVT1378-PRG100710"},{"city":"Panama City","country":"Panama","lat":8.9824,"lng":-79.5199,"venue":"Encuentro Nacional Libreros CLC","modality":"PERSONAL","month":"May","date_from":"2026-05-19","date_to":"2026-05-20","speakers":["Jorge Ostos","Boris Olaya"],"event_code":"Personal Event"},{"city":"Valdivia","country":"Chile","lat":-39.8142,"lng":-73.2459,"venue":"Iglesia Bíblica de Valdivia","modality":"IN PERSON","month":"May","date_from":"2026-05-22","date_to":"2026-05-24","speakers":["Alejandro Vargas"],"event_code":"EVT1378-PRG100710"},{"city":"Mexico City","country":"Mexico","lat":19.4326,"lng":-99.1332,"venue":"Semilla Church","modality":"IN PERSON","month":"May","date_from":"2026-05-23","date_to":"2026-05-24","speakers":["Jorge Ostos","Benjamín Walper"],"event_code":""},{"city":"Santiago","country":"Chile","lat":-33.4489,"lng":-70.6693,"venue":"iglesia Cristiana en Movimiento, Talagante","modality":"IN PERSON","month":"May","date_from":"2026-05-30","date_to":"2026-05-30","speakers":["Alejandro Vargas"],"event_code":"EVT1378-PRG100710"},{"city":"Santiago","country":"Chile","lat":-33.4489,"lng":-70.6693,"venue":"Iglesia Bíblica Roca Grande, Peñalolen","modality":"IN PERSON","month":"June","date_from":"2026-06-06","date_to":"2026-06-07","speakers":["Alejandro Vargas"],"event_code":"EVT1378-PRG100710"},{"city":"Minas Gerais, Brasilia","country":"Brazil","lat":-15.7942,"lng":-47.8822,"venue":"Iglesia Presbiteriana Cariru / Iglesia Presbiteriana del Guará II","modality":"IN PERSON","month":"June","date_from":"2026-06-10","date_to":"2026-06-22","speakers":["Jorge Ostos","David Frias","Alejandro Vargas"],"event_code":" Pending EVT"},{"city":"Texas","country":"United States","lat":31.9686,"lng":-99.9018,"venue":"Paramount Baptist Church, TX","modality":"IN PERSON","month":"June","date_from":"2026-06-26","date_to":"2026-06-27","speakers":["Jorge Ostos","Adan Ostos"],"event_code":"EVT1380-PRG100710"},{"city":"Queretaro","country":"Mexico","lat":20.5888,"lng":-100.3899,"venue":"Conversatorio Instituto Teológico de Queretaro","modality":"IN PERSON","month":"July","date_from":"2026-07-17","date_to":"2026-07-19","speakers":["Jorge Ostos"],"event_code":"Pending EVT"},{"city":"Puerto Montt","country":"Chile","lat":-41.4693,"lng":-72.9424,"venue":"Iglesia Evangelica Aliancista","modality":"IN PERSON","month":"July-August","date_from":"2026-07-24","date_to":"2026-07-26","speakers":["Alejandro Vargas"],"event_code":"Pending EVT"},{"city":"Lima","country":"Peru","lat":-12.0464,"lng":-77.0428,"venue":"IACYM Los Olivos","modality":"IN PERSON","month":"July-August","date_from":"2026-07-31","date_to":"2026-08-02","speakers":["Alejandro Vargas"],"event_code":"Pending EVT"},{"city":"Santiago","country":"Chile","lat":-33.4489,"lng":-70.6693,"venue":"Iglesia IEDP Conchali","modality":"IN PERSON","month":"August","date_from":"2026-08-08","date_to":"2026-08-08","speakers":["Alejandro Vargas"],"event_code":"Pending EVT"},{"city":"Santiago","country":"Chile","lat":-33.4489,"lng":-70.6693,"venue":"Iglesia Biblica Gracia Inagotable - Macul","modality":"IN PERSON","month":"August","date_from":"2026-08-15","date_to":"2026-08-15","speakers":["Alejandro Vargas"],"event_code":"Pending EVT"},{"city":"Asunción","country":"Paraguay","lat":-25.2637,"lng":-57.5759,"venue":"Iglesia Más Que Vencedores MQV","modality":"IN PERSON","month":"August","date_from":"2026-08-20","date_to":"2026-08-23","speakers":["Jorge Ostos","Benjamín Walper","Alejandro Vargas"],"event_code":"Pendiente EVT"},{"city":"Zurich, Berlin, Hannover, Venece, Bruchsal, Heidelberg, Sulz, Frankfurt","country":"Europa (Alemania, Suiza, Italia)","lat":50.1109,"lng":8.6821,"venue":"Europe Tour (Germany-Switzerland-Italy)","modality":"IN PERSON","month":"September","date_from":"2026-09-02","date_to":"2026-09-25","speakers":["Jorge Ostos"],"event_code":"Pendiente EVT"},{"city":"Bogotá","country":"Colombia","lat":4.711,"lng":-74.0721,"venue":"CLC Colombia","modality":"IN PERSON","month":"September","date_from":"2026-09-25","date_to":"2026-09-27","speakers":["Jorge Ostos","Benjamín Walper"],"event_code":"Personal Event"},{"city":"Guadalajara","country":"Mexico","lat":20.6597,"lng":-103.3496,"venue":"Primera Iglesia Bautista de Guadalajara PIBG","modality":"IN PERSON","month":"October","date_from":"2026-10-06","date_to":"2026-10-11","speakers":["Jorge Ostos","Boris Olaya"],"event_code":" Pending EVT"},{"city":"Kentucky","country":"United States","lat":37.8393,"lng":-84.27,"venue":"Dia Latino","modality":"IN PERSON","month":"September","date_from":"2026-10-23","date_to":"2026-10-24","speakers":["Jorge Ostos","Alejandro Vargas"],"event_code":"Tentative"},{"city":"Kentucky","country":"United States","lat":37.8393,"lng":-84.27,"venue":"Training TDI Brasil Unievangelica in Kentucky","modality":"IN PERSON","month":"November","date_from":"2026-11-03","date_to":"2026-11-07","speakers":[],"event_code":"Tentative"},{"city":"Lima","country":"Peru","lat":-12.0464,"lng":-77.0428,"venue":"IACYM Pueblo Libre","modality":"IN PERSON","month":"November","date_from":"2026-11-05","date_to":"2026-11-10","speakers":["Alejandro Vargas"],"event_code":"Pending EVT"},{"city":"LIma","country":"Peru","lat":-12.0464,"lng":-77.0428,"venue":"IACYM Lince y San Miguel","modality":"IN PERSON","month":"November","date_from":"2026-11-11","date_to":"2026-11-16","speakers":["Alejandro Vargas"],"event_code":"Pending EVT"},{"city":"Niagara Falls","country":"Canada","lat":43.0962,"lng":-79.0377,"venue":"Cantaro Niagara","modality":"IN PERSON","month":"November","date_from":"2026-11-13","date_to":"2026-11-15","speakers":["Jorge Ostos","Benjamín Walper"],"event_code":" Pending EVT"},{"city":"Kentucky","country":"United States","lat":37.8393,"lng":-84.27,"venue":"Training SEBAP-Perú in Kentucky","modality":"IN PERSON","month":"November","date_from":"2026-11-16","date_to":"2026-11-20","speakers":["Jorge Ostos","Alejandro Vargas"],"event_code":" Pending EVT"}];
+
+const MODALITY_COLORS = {
+  'IN PERSON': '#34d399',
+  'ONLINE': '#60a5fa',
+  'REPRESENTATION': '#fb923c',
+  'PERSONAL': '#a78bfa'
+};
+const MODALITY_LABELS = {
+  'IN PERSON': 'Presencial',
+  'ONLINE': 'Online',
+  'REPRESENTATION': 'Representación',
+  'PERSONAL': 'Personal'
+};
+const MONTH_ORDER = ['January','Jan-Feb','February','Febrery - March','March','April ','May','June','July','July-August','August','September','October','November','December'];
+const MONTH_ES = {
+  'January':'Enero','Jan-Feb':'Ene-Feb','February':'Febrero','Febrery - March':'Feb-Mar',
+  'March':'Marzo','April ':'Abril','May':'Mayo','June':'Junio','July':'Julio',
+  'July-August':'Jul-Ago','August':'Agosto','September':'Septiembre','October':'Octubre','November':'Noviembre','December':'Diciembre'
+};
+
+// ============= STATE =============
+const state = {
+  modality: new Set(),
+  month: new Set(),
+  speaker: new Set(),
+};
+
+function filteredEvents() {
+  return EVENTS.filter(e => {
+    if (state.modality.size && !state.modality.has(e.modality)) return false;
+    if (state.month.size && !state.month.has(e.month)) return false;
+    if (state.speaker.size) {
+      const matches = e.speakers.some(s => state.speaker.has(s));
+      if (!matches) return false;
+    }
+    return true;
+  });
+}
+
+// ============= GLOBE =============
+let globe;
+function showGlobeError(msg) {
+  const el = document.getElementById('globe-loading');
+  if (el) {
+    el.style.display = 'block';
+    el.style.maxWidth = '400px';
+    el.style.textAlign = 'center';
+    el.style.lineHeight = '1.5';
+    el.innerHTML = msg;
+  }
+  console.error(msg);
+}
+function initGlobe() {
+  const container = document.getElementById('globe-container');
+  if (typeof Globe === 'undefined') {
+    showGlobeError('Error: la librería del globo no cargó.<br>Verifica tu conexión a internet y recarga (Cmd+R).');
+    return;
+  }
+  if (container.clientWidth === 0 || container.clientHeight === 0) {
+    showGlobeError('Error: contenedor sin dimensiones.<br>Recarga la página (Cmd+R).');
+    return;
+  }
+  const loadingEl = document.getElementById('globe-loading');
+  if (loadingEl) loadingEl.style.display = 'none';
+  try {
+    globe = Globe()
+      (container)
+      .width(container.clientWidth)
+      .height(container.clientHeight)
+    .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-night.jpg')
+    .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
+    .backgroundColor('rgba(0,0,0,0)')
+    .atmosphereColor('#d4af37')
+    .atmosphereAltitude(0.18)
+    .showGraticules(false)
+    .pointAltitude(0.02)
+    .pointRadius(d => 0.4 + Math.min(d.size, 6) * 0.08)
+    .pointColor(d => d.color)
+    .pointLabel(d => `
+      <div style="background:rgba(10,18,38,0.95);padding:10px 14px;border-radius:10px;border:1px solid rgba(212,175,55,0.4);font-family:Inter,sans-serif;color:#fff;font-size:12px;backdrop-filter:blur(10px);">
+        <div style="font-weight:700;font-size:14px;color:#d4af37;">${d.city}</div>
+        <div style="color:#94a3b8;font-size:11px;margin-top:2px;">${d.country}</div>
+        <div style="margin-top:6px;font-size:11px;">${d.size} evento${d.size>1?'s':''}</div>
+      </div>`)
+    .pointsMerge(false)
+    .onPointClick(d => focusCity(d.city))
+    .arcColor('color')
+    .arcAltitude(0.3)
+    .arcStroke(0.4)
+    .arcDashLength(0.4)
+    .arcDashGap(0.6)
+    .arcDashAnimateTime(2000);
+
+  // Auto-rotate
+  globe.controls().autoRotate = true;
+  globe.controls().autoRotateSpeed = 0.4;
+  globe.controls().enableZoom = true;
+  globe.controls().minDistance = 180;
+  globe.controls().maxDistance = 500;
+
+  // Stop rotation on any user interaction (mouse + touch)
+  const stopRotate = () => { if (globe) globe.controls().autoRotate = false; };
+  container.addEventListener('mousedown', stopRotate);
+  container.addEventListener('touchstart', stopRotate, { passive: true });
+
+  // Initial camera position centered on Americas
+  globe.pointOfView({ lat: 10, lng: -60, altitude: 2.5 }, 0);
+
+  // Resize
+  const resize = () => {
+    globe.width(container.clientWidth);
+    globe.height(container.clientHeight);
+  };
+  resize();
+  window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', () => setTimeout(resize, 300));
+  } catch (err) {
+    showGlobeError('Error al inicializar el globo:<br><span style="font-size:10px;color:#fb923c;">' + (err.message || err) + '</span>');
+  }
+}
+
+function updateGlobe() {
+  if (!globe) return;
+  const events = filteredEvents();
+  // Aggregate by city
+  const byCity = {};
+  events.forEach(e => {
+    const key = `${e.city}|${e.lat}|${e.lng}`;
+    if (!byCity[key]) {
+      byCity[key] = { city: e.city, country: e.country, lat: e.lat, lng: e.lng, size: 0, color: MODALITY_COLORS[e.modality] };
+    }
+    byCity[key].size++;
+  });
+  globe.pointsData(Object.values(byCity));
+}
+
+function focusCity(city) {
+  if (!globe) return;
+  const ev = EVENTS.find(e => e.city === city);
+  if (!ev) return;
+  globe.controls().autoRotate = false;
+  globe.pointOfView({ lat: ev.lat, lng: ev.lng, altitude: 1.5 }, 1500);
+}
+
+// ============= FILTERS UI =============
+function renderFilter(containerId, options, stateKey, labelFn) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  options.forEach(opt => {
+    const chip = document.createElement('div');
+    chip.className = 'filter-chip';
+    if (state[stateKey].has(opt.value)) chip.classList.add('active');
+    chip.innerHTML = `<span>${labelFn(opt)}</span><span class="count">${opt.count}</span>`;
+    chip.addEventListener('click', () => {
+      if (state[stateKey].has(opt.value)) state[stateKey].delete(opt.value);
+      else state[stateKey].add(opt.value);
+      render();
+    });
+    container.appendChild(chip);
+  });
+}
+
+function buildFilters() {
+  const modalityCount = {};
+  const monthCount = {};
+  const speakerCount = {};
+  EVENTS.forEach(e => {
+    modalityCount[e.modality] = (modalityCount[e.modality]||0)+1;
+    monthCount[e.month] = (monthCount[e.month]||0)+1;
+    e.speakers.forEach(s => { speakerCount[s] = (speakerCount[s]||0)+1; });
+  });
+
+  const modalityOpts = Object.entries(modalityCount).map(([k,v]) => ({value:k, count:v}));
+  renderFilter('filter-modality', modalityOpts, 'modality',
+    opt => `<span class="modality-dot" style="background:${MODALITY_COLORS[opt.value]}"></span>${MODALITY_LABELS[opt.value]||opt.value}`);
+
+  const monthOpts = Object.entries(monthCount)
+    .sort((a,b) => MONTH_ORDER.indexOf(a[0]) - MONTH_ORDER.indexOf(b[0]))
+    .map(([k,v]) => ({value:k, count:v}));
+  renderFilter('filter-month', monthOpts, 'month', opt => MONTH_ES[opt.value] || opt.value);
+
+  const speakerOpts = Object.entries(speakerCount)
+    .sort((a,b) => b[1]-a[1])
+    .map(([k,v]) => ({value:k, count:v}));
+  renderFilter('filter-speaker', speakerOpts, 'speaker', opt => opt.value);
+}
+
+// ============= EVENT LIST =============
+function renderEventList() {
+  const events = filteredEvents();
+  document.getElementById('event-count').textContent = events.length;
+  const list = document.getElementById('events-list');
+  if (!events.length) {
+    list.innerHTML = '<div class="empty-state">No hay eventos con esos filtros</div>';
+    return;
+  }
+  const sorted = events.slice().sort((a,b) => (a.date_from||'').localeCompare(b.date_from||''));
+  list.innerHTML = sorted.map(e => {
+    const modKey = e.modality === 'IN PERSON' ? 'IN' :
+                   e.modality === 'ONLINE' ? 'ONLINE' :
+                   e.modality === 'REPRESENTATION' ? 'REP' : 'PERS';
+    const fmt = d => d ? new Date(d).toLocaleDateString('es-MX', {day:'numeric', month:'short'}) : '';
+    const dates = e.date_from === e.date_to ? fmt(e.date_from) : `${fmt(e.date_from)} – ${fmt(e.date_to)}`;
+    return `
+      <div class="event-card" onclick="focusCity('${e.city.replace(/'/g,"\\'")}')">
+        <div class="event-month">${dates}</div>
+        <div class="event-venue">${e.venue || 'Sin sede'}</div>
+        <div class="event-location">📍 ${e.city}, ${e.country}</div>
+        ${e.speakers.length ? `<div class="event-speakers">${e.speakers.join(' · ')}</div>` : ''}
+        <div class="event-meta">
+          <span class="badge-${modKey}">${MODALITY_LABELS[e.modality]||e.modality}</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ============= STATS =============
+function renderStats() {
+  const events = filteredEvents();
+  const countries = new Set(events.map(e => e.country));
+  const cities = new Set(events.map(e => e.city));
+  const speakers = new Set();
+  events.forEach(e => e.speakers.forEach(s => speakers.add(s)));
+  document.getElementById('stat-countries').textContent = countries.size;
+  document.getElementById('stat-cities').textContent = cities.size;
+  document.getElementById('stat-events').textContent = events.length;
+  document.getElementById('stat-speakers').textContent = speakers.size;
+}
+
+// ============= MAIN =============
+function render() {
+  buildFilters();
+  updateGlobe();
+  renderEventList();
+  renderStats();
+}
+
+document.getElementById('reset-filters').addEventListener('click', () => {
+  state.modality.clear();
+  state.month.clear();
+  state.speaker.clear();
+  render();
+});
+
+window.addEventListener('load', () => {
+  initGlobe();
+  render();
+});
+</script>
+</body>
+</html>
